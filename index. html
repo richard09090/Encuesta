@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encuesta Interactiva — 20 Preguntas, Logros y Mensajes Especiales</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="app-card">
+        <!-- CABECERA Y PROGRESO -->
+        <header class="top-header">
+            <div class="header-left">
+                <span id="question-counter" class="badge">Pregunta 1 de 20</span>
+                <span id="block-pill" class="block-pill">Bloque 1 de 4</span>
+            </div>
+            <span id="live-score" class="score-pill">⭐ 0 / 100 pts</span>
+        </header>
+
+        <div class="progress-wrap">
+            <div id="progress-bar" class="progress-fill"></div>
+        </div>
+
+        <!-- PANTALLA DE INICIO -->
+        <section id="start-screen" class="screen">
+            <div class="hero-icon">📋</div>
+            <h1>Encuesta & Logros</h1>
+            <p class="subtitle">
+                20 preguntas divididas en 4 bloques de 5. Las puntuaciones no son obvias, así que elegí con instinto y descubrí qué logro y mensaje te toca al final.
+            </p>
+
+            <div class="name-box">
+                <label for="player-name-input">¿Cómo te llamás o con qué nombre entrás?</label>
+                <input
+                    type="text"
+                    id="player-name-input"
+                    placeholder="Escribí tu nombre..."
+                    maxlength="40"
+                    autocomplete="off"
+                >
+                <p id="name-hint" class="name-hint"></p>
+            </div>
+
+            <button id="start-btn" class="btn-primary">Comenzar encuesta</button>
+        </section>
+
+        <!-- PANTALLA DE PREGUNTA -->
+        <section id="quiz-screen" class="screen hidden">
+            <div id="category-tag" class="category-tag">BLOQUE • TEMÁTICA</div>
+            <h2 id="question-text" class="question-title">¿Cargando pregunta?</h2>
+
+            <div id="options-list" class="options-list"></div>
+
+            <div id="feedback-box" class="feedback-box hidden">
+                <p id="feedback-text"></p>
+                <button id="next-btn" class="btn-secondary">Siguiente →</button>
+            </div>
+        </section>
+
+        <!-- PANTALLA FINAL CON PREMIOS Y MENSAJES -->
+        <section id="result-screen" class="screen hidden">
+            <div id="achievement-badge" class="achievement-badge">🏆</div>
+            <div id="achievement-tier" class="tier-label">PREMIO GENERAL</div>
+            <h2 id="achievement-title" class="result-title">Título del premio</h2>
+            <p id="score-summary" class="score-summary">Puntaje final: 0 de 100 puntos</p>
+
+            <blockquote id="achievement-quote" class="quote-box">
+                "Frase según el puntaje."
+            </blockquote>
+
+            <div id="secret-reward-box" class="secret-box hidden">
+                <div class="secret-header">🕵️ Premio Secreto Desbloqueado</div>
+                <strong id="secret-title"></strong>
+                <p id="secret-desc"></p>
+            </div>
+
+            <div id="special-person-box" class="special-box hidden">
+                <div id="special-header" class="special-header">✨ Mensaje Especial</div>
+                <div id="special-message" class="special-message"></div>
+                <p id="record-status" class="record-status hidden"></p>
+            </div>
+
+            <div id="achievement-reaction" class="reaction-note"></div>
+
+            <button id="restart-btn" class="btn-primary">Hacerla de nuevo</button>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
