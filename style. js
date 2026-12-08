@@ -345,4 +345,281 @@ Admiro mucho tu carácter. A pesar de todas las cosas que te están pasando, tus
 
 No sé cómo explicártelo con palabras, porque siento que me quedo corto. Te re admiro, piba. Sos una persona que vale muchísimo.
 
-Y gracias también 
+Y gracias también por haberme escuchado en esos momentos en los que no estaba bien. Gracias por darme un espacio para hablar y por no ignorar lo que estaba pasando. Valoro muchísimo que hayas estado ahí y que hayas confiado en mí para escucharme.
+
+Te amo, Nati. Sos una re chica, amiga. ❤️
+
+De verdad quisiera conocerte mucho más, ya sea virtualmente o, si algún día se da la oportunidad, en persona. Porque, amiga, piba, ¡sos genial!
+
+Y no, decirte que sos un 10 de 10 sería quedarme cortísimo. Sos un MIL DE 10, guacha. JAJAJA.
+
+Gracias por ser como sos y por haber aparecido en mi vida.
+
+Nunca dejes de reconocer lo valiosa que sos. Te re admiro y te re quiero, Nati. ❤️`;
+
+const HIJA_FAVORITA_MESSAGE = `Sos una chica grandiosa, pero por favor... ¡¿QUÉ ESTÁ PASANDO?! JAJAJA.
+
+Le estás ganando a medio mundo. ¡Incluso a personas que me conocen en persona! Vos ni siquiera me conocés cara a cara, no sabés completamente cómo soy, y aun así estás consiguiendo las mejores puntuaciones de todas.
+
+Dale, ¿qué onda? ¿Qué está pasando? ¿Literalmente saliste de mi sangre, de mi huevo o qué? JAJAJA. ¡Pará un poco!
+
+Te estás convirtiendo en el TOP GLOBAL de mi persona. No sé si sentirme orgulloso o empezar a sospechar que tenés acceso a mis pensamientos. 😭
+
+Pero hablando en serio, sos una chica increíble y me alegra mucho haberte llamado mi hija favorita.
+
+Te amo, hijita mía. ❤️
+
+Aunque todavía no nos conozcamos completamente, me gustaría tener la oportunidad de conocer algún día a esa persona que terminó convirtiéndose en mi hija favorita, ya sea en persona o de alguna otra manera.
+
+Y recuerda: podés ganar todos los cuestionarios que quieras, pero el título de hija favorita ya lo tenés asegurado.
+
+Atentamente: tu padre virtual, orgulloso y ligeramente preocupado por el TOP GLOBAL que acaba de criar. 🏆`;
+
+function normalizeText(text) {
+    return (text || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ");
+}
+
+function detectSpecialProfile(rawName) {
+    const norm = normalizeText(rawName);
+    if (!norm) return null;
+
+    if (norm === "zaira") {
+        return {
+            key: "zaira",
+            header: "💙 Mensaje Especial — Para mi mejor amiga, Zaira",
+            hint: "Perfil de Zaira detectado."
+        };
+    }
+
+    if (norm === "naty" || norm === "nati") {
+        return {
+            key: "naty",
+            header: "🌷 Mensaje Especial — Para mi querida Nati",
+            hint: "Perfil de Naty detectado."
+        };
+    }
+
+    const daughterAliases = [
+        "su hija favorita",
+        "hija favorita",
+        "mi hija favorita",
+        "hija virtual"
+    ];
+    if (daughterAliases.includes(norm)) {
+        return {
+            key: "hija_favorita",
+            header: "🏆 Mensaje Especial — Para mi hija favorita, mi hija virtual",
+            hint: "Perfil de tu hija favorita detectado (con registro de récord histórico)."
+        };
+    }
+
+    return null;
+}
+
+function loadDaughterRecord() {
+    try {
+        const raw = localStorage.getItem(RECORD_STORAGE_KEY);
+        if (!raw) return { bestScore: 0, perfectCount: 0 };
+        const parsed = JSON.parse(raw);
+        return {
+            bestScore: Number(parsed.bestScore) || 0,
+            perfectCount: Number(parsed.perfectCount) || 0
+        };
+    } catch (_) {
+        return { bestScore: 0, perfectCount: 0 };
+    }
+}
+
+function updateDaughterRecord(currentScore, maxScore) {
+    const prev = loadDaughterRecord();
+    const isPerfect = currentScore === maxScore;
+    const wasAlreadyPerfect = prev.perfectCount > 0;
+
+    const updated = {
+        bestScore: Math.max(prev.bestScore, currentScore),
+        perfectCount: prev.perfectCount + (isPerfect ? 1 : 0)
+    };
+
+    try {
+        localStorage.setItem(RECORD_STORAGE_KEY, JSON.stringify(updated));
+    } catch (_) {
+        // Si localStorage no está disponible, continuamos sin romper la vista
+    }
+
+    return {
+        isPerfect,
+        wasAlreadyPerfect,
+        bestScore: updated.bestScore,
+        perfectCount: updated.perfectCount
+    };
+}
+// ESTADO DE LA ENCUESTA
+let playerName = "";
+let currentIndex = 0;
+let score = 0;
+let answersHistory = [];
+
+const cardEl = document.querySelector(".app-card");
+const startScreen = document.getElementById("start-screen");
+const quizScreen = document.getElementById("quiz-screen");
+const resultScreen = document.getElementById("result-screen");
+
+const nameInput = document.getElementById("player-name-input");
+const nameHint = document.getElementById("name-hint");
+
+const questionCounter = document.getElementById("question-counter");
+const blockPill = document.getElementById("block-pill");
+const liveScore = document.getElementById("live-score");
+const progressBar = document.getElementById("progress-bar");
+
+const categoryTag = document.getElementById("category-tag");
+const questionText = document.getElementById("question-text");
+const optionsList = document.getElementById("options-list");
+const feedbackBox = document.getElementById("feedback-box");
+const feedbackText = document.getElementById("feedback-text");
+const nextBtn = document.getElementById("next-btn");
+
+nameInput.addEventListener("input", () => {
+    const profile = detectSpecialProfile(nameInput.value);
+    nameHint.textContent = profile ? profile.hint : "";
+});
+
+document.getElementById("start-btn").addEventListener("click", startSurvey);
+nextBtn.addEventListener("click", handleNext);
+document.getElementById("restart-btn").addEventListener("click", resetToStart);
+
+function getMaxScore() {
+    return QUESTIONS.reduce((sum, q) => sum + Math.max(...q.options.map(o => o.points)), 0);
+}
+
+function resetToStart() {
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.add("hidden");
+    startScreen.classList.remove("hidden");
+
+    cardEl.style.borderColor = "#30363d";
+    cardEl.style.boxShadow = "0 22px 55px rgba(0, 0, 0, 0.6)";
+    questionCounter.textContent = `Pregunta 1 de ${QUESTIONS.length}`;
+    blockPill.textContent = "Bloque 1 de 4";
+    liveScore.textContent = `⭐ 0 / ${getMaxScore()} pts`;
+    progressBar.style.width = "0%";
+}
+
+function startSurvey() {
+    const typed = nameInput.value.trim();
+    playerName = typed || "Participante";
+    currentIndex = 0;
+    score = 0;
+    answersHistory = [];
+
+    cardEl.style.borderColor = "#30363d";
+    cardEl.style.boxShadow = "0 22px 55px rgba(0, 0, 0, 0.6)";
+
+    startScreen.classList.add("hidden");
+    resultScreen.classList.add("hidden");
+    quizScreen.classList.remove("hidden");
+
+    updateHeader();
+    renderQuestion();
+}
+
+function updateHeader() {
+    const total = QUESTIONS.length;
+    const maxScore = getMaxScore();
+    const q = QUESTIONS[currentIndex];
+
+    questionCounter.textContent = `Pregunta ${currentIndex + 1} de ${total}`;
+    blockPill.textContent = q.block;
+    liveScore.textContent = `⭐ ${score} / ${maxScore} pts`;
+    progressBar.style.width = `${(currentIndex / total) * 100}%`;
+}
+
+function renderQuestion() {
+    const q = QUESTIONS[currentIndex];
+    categoryTag.textContent = `${q.block} • ${q.category}`;
+    questionText.textContent = q.question;
+    optionsList.innerHTML = "";
+    feedbackBox.classList.add("hidden");
+    nextBtn.textContent = currentIndex === QUESTIONS.length - 1 ? "Ver resultado y premios 🏆" : "Siguiente →";
+
+    q.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="option-letter">${opt.letter})</span><span>${opt.text}</span>`;
+        btn.addEventListener("click", () => selectOption(btn, opt, q));
+        optionsList.appendChild(btn);
+    });
+}
+
+function selectOption(clickedBtn, opt, questionObj) {
+    const allButtons = optionsList.querySelectorAll(".option-btn");
+    allButtons.forEach((btn) => {
+        btn.disabled = true;
+        if (btn !== clickedBtn) {
+            btn.classList.add("dimmed");
+        }
+    });
+
+    clickedBtn.classList.add("selected");
+
+    score += opt.points;
+    answersHistory.push({
+        questionIndex: currentIndex,
+        letter: opt.letter,
+        points: opt.points,
+        category: questionObj.category
+    });
+
+    liveScore.textContent = `⭐ ${score} / ${getMaxScore()} pts`;
+
+    cardEl.classList.remove("pulse-win");
+    void cardEl.offsetWidth;
+    cardEl.classList.add("pulse-win");
+
+    feedbackText.textContent = opt.reaction;
+    feedbackBox.classList.remove("hidden");
+}
+
+function handleNext() {
+    currentIndex++;
+    if (currentIndex < QUESTIONS.length) {
+        updateHeader();
+        renderQuestion();
+    } else {
+        progressBar.style.width = "100%";
+        showFinalResults();
+    }
+}
+
+function showFinalResults() {
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.remove("hidden");
+
+    const maxScore = getMaxScore();
+    const reward = GENERAL_REWARDS.find(r => score >= r.minScore) || GENERAL_REWARDS[GENERAL_REWARDS.length - 1];
+
+    document.getElementById("achievement-badge").textContent = reward.badge;
+    document.getElementById("achievement-tier").textContent = reward.tier;
+    document.getElementById("achievement-tier").style.color = reward.accent;
+    document.getElementById("achievement-title").textContent = reward.title;
+    document.getElementById("score-summary").textContent = `${playerName}: ${score} de ${maxScore} puntos`;
+    document.getElementById("achievement-quote").textContent = reward.quote;
+    document.getElementById("achievement-quote").style.borderLeftColor = reward.accent;
+    document.getElementById("achievement-reaction").textContent = reward.reaction;
+
+    // Premio secreto
+    const secretBox = document.getElementById("secret-reward-box");
+    const secretReward = evaluateSecretReward(answersHistory);
+    if (secretReward) {
+        document.getElementById("secret-title").textContent = secretReward.title;
+        document.getElementById("secret-desc").textContent = secretReward.desc;
+        secretBox.classList.remove("hidden");
+    } else {
+        secretBox.classList.add("hidden");
+    }
+
