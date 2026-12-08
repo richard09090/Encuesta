@@ -622,4 +622,46 @@ function showFinalResults() {
     } else {
         secretBox.classList.add("hidden");
     }
+// Premios especiales por nombre
+    const specialBox = document.getElementById("special-person-box");
+    const specialHeader = document.getElementById("special-header");
+    const specialMessage = document.getElementById("special-message");
+    const recordStatus = document.getElementById("record-status");
 
+    const profile = detectSpecialProfile(playerName);
+    recordStatus.classList.add("hidden");
+
+    if (profile) {
+        specialHeader.textContent = profile.header;
+        specialBox.classList.remove("hidden");
+
+        if (profile.key === "zaira") {
+            specialMessage.textContent = ZAIRA_MESSAGE;
+        } else if (profile.key === "naty") {
+            specialMessage.textContent = NATY_MESSAGE;
+        } else if (profile.key === "hija_favorita") {
+            const recordInfo = updateDaughterRecord(score, maxScore);
+
+            if (recordInfo.isPerfect && recordInfo.wasAlreadyPerfect) {
+                specialMessage.textContent =
+                    `🛡️ ¡DEFENDIENDO EL CAMPEONATO (${maxScore}/${maxScore})! Volviste a clavar puntaje perfecto y retenés tu corona en el TOP GLOBAL. Nadie te saca el trono, hijita.\n\n` +
+                    HIJA_FAVORITA_MESSAGE;
+                recordStatus.textContent = `Récord histórico defendido: ${recordInfo.perfectCount} veces con ${maxScore}/${maxScore} (Mejor marca: ${recordInfo.bestScore}/${maxScore}).`;
+                recordStatus.classList.remove("hidden");
+            } else if (recordInfo.isPerfect) {
+                specialMessage.textContent = HIJA_FAVORITA_MESSAGE;
+                recordStatus.textContent = `¡Nuevo récord histórico! Primera vez logrando ${maxScore}/${maxScore} en el TOP GLOBAL.`;
+                recordStatus.classList.remove("hidden");
+            } else {
+                specialMessage.textContent = HIJA_FAVORITA_MESSAGE;
+                recordStatus.textContent = `Récord histórico guardado: ${recordInfo.bestScore}/${maxScore} pts (Veces con ${maxScore}/${maxScore}: ${recordInfo.perfectCount}).`;
+                recordStatus.classList.remove("hidden");
+            }
+        }
+    } else {
+        specialBox.classList.add("hidden");
+    }
+
+    cardEl.style.borderColor = reward.accent;
+    cardEl.style.boxShadow = `0 22px 58px ${reward.accent}26`;
+    questionCounter.textContent = "¡Completada!";
